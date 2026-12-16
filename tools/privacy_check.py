@@ -83,27 +83,43 @@ def allowed_here(root: Path) -> dict[str, set[str]]:
 
 def scan_folder(folder: Path, rules: list[dict]) -> list[str]:
     report = []
-    allow_in = allowed_here(ROOT)
     for path in iter_files(folder):
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if IGNORE_MARK in text[:300]:
-            continue
-        rel = path.relative_to(folder).as_posix()
-        ok_words = allow_in.get(rel, set())
-        file_rules = [r for r in rules if r.get("word") not in ok_words]
-        for line, name, found in findings_in_text(text, file_rules):
-            report.append(f"  {path.relative_to(folder).as_posix()}:{line}  {name}: {found[:60]!r}")
+        report += scan_text(path.relative_to(folder).as_posix(), text, rules)
     return report
 
 
+def scan_text(rel: str, text: str, rules: list[dict], where: str = "") -> list[str]:
+    """Apply the per-file exceptions (fixture marker, words allowed in that file) and scan."""
+    if IGNORE_MARK in text[:300] or Path(rel).name in SKIP_FILES:
+        return []
+    ok_words = allowed_here(ROOT).get(rel, set())
+    file_rules = [r for r in rules if r.get("word") not in ok_words]
+    return [f"  {where}{rel}:{line}  {name}: {found[:60]!r}" for line, name, found in findings_in_text(text, file_rules)]
+
+
 def scan_git_history(folder: Path, rules: list[dict]) -> list[str]:
-    log = subprocess.run(["git", "-C", str(folder), "log", "--all", "-p", "--no-color"],
+    """Scan every line ever added, in every commit, file by file."""
+    log = subprocess.run(["git", "-C", str(folder), "log", "--all", "-p", "--no-color", "--format=commit %h"],
                          capture_output=True, text=True, encoding="utf-8", errors="ignore")
-    added = "\n".join(l[1:] for l in log.stdout.splitlines() if l.startswith("+") and not l.startswith("+++"))
-    return [f"  git history:{line}  {name}: {found[:60]!r}" for line, name, found in findings_in_text(added, rules)]
+    report, commit, rel, added = [], "", "", []
+
+    def flush():
+        if rel and added:
+            report.extend(scan_text(rel, "\n".join(added), rules, where=f"history {commit} "))
+
+    for line in log.stdout.splitlines():
+        if line.startswith("commit "):
+            flush(); commit, rel, added = line.split()[1], "", []
+        elif line.startswith("+++ "):
+            flush(); rel, added = (line[6:] if line.startswith("+++ b/") else ""), []
+        elif line.startswith("+") and rel:
+            added.append(line[1:])
+    flush()
+    return report
 
 
 def main(argv: list[str]) -> int:
