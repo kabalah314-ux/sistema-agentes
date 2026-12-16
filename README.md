@@ -1,5 +1,7 @@
 # sistema-agentes
 
+[![CI](https://github.com/kabalah314-ux/sistema-agentes/actions/workflows/ci.yml/badge.svg)](https://github.com/kabalah314-ux/sistema-agentes/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
 **A plain-text operating system for working with AI coding agents.** Notebooks per project, guides that get reviewed before anything is built, checklists that say how each task was verified, and a shared memory, the *brain*, that every agent (Claude Code, Codex, Cursor, Gemini…) can read and add to through an MCP server.
 
 [Español](README.es.md) · [The method](docs/method.md) · [Why not just…?](docs/why.md) · [MCP clients](docs/clients.md)

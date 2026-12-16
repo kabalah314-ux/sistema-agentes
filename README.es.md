@@ -1,5 +1,7 @@
 # sistema-agentes
 
+[![CI](https://github.com/kabalah314-ux/sistema-agentes/actions/workflows/ci.yml/badge.svg)](https://github.com/kabalah314-ux/sistema-agentes/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
 **Un sistema operativo en texto plano para trabajar con agentes de IA que programan.** Cada proyecto tiene su cuaderno; las guías se revisan antes de construir nada; las listas de control dicen cómo se comprobó cada tarea; y hay una memoria compartida, el *cerebro*, que cualquier agente (Claude Code, Codex, Cursor, Gemini…) puede leer y ampliar a través de un servidor MCP.
 
 [English](README.md) · [El método](docs/es/metodo.md) · [¿Por qué no simplemente…?](docs/why.md) · [Clientes MCP](docs/clients.md)
