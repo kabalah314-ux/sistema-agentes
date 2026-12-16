@@ -1,0 +1,30 @@
+{
+  "name": "cerebro-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that gives any AI agent a shared, insert-only, plain-text memory (the brain).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cerebro-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "smoke": "npm run build && node test/smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

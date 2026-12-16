@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Privacy check (files and full git history)
+        run: python tools/privacy_check.py --git-history
+
+      - name: Python tools tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Example workspace is complete
+        run: python tools/notebook.py check --root example   # fails only on missing notebook files
+
+      - name: cerebro-mcp install and tests
+        working-directory: cerebro-mcp
+        run: |
+          npm ci
+          npm test
+
+      - name: cerebro-mcp smoke test (real MCP client over stdio)
+        working-directory: cerebro-mcp
+        run: npm run smoke

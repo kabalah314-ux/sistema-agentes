@@ -1,0 +1,11 @@
+{
+  "_comment": "Claude Code hooks. Merge into .claude/settings.local.json of the folder where you run your agent, and replace the path. Set CEREBRO_DIR to your brain folder; set CEREBRO_PUSH=1 to also push.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "node /path/to/sistema-agentes/hooks/sync.mjs start" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node /path/to/sistema-agentes/hooks/sync.mjs end" }] }
+    ]
+  }
+}
